@@ -19,7 +19,10 @@ beforeEach(async () => {
 async function createReader() {
   const createdUser = await orchestrator.createUser();
   const activatedUser = await orchestrator.activateUser(createdUser);
-  await orchestrator.addFeaturesToUser(activatedUser, ["read:device:all"]);
+  await orchestrator.addFeaturesToUser(activatedUser, [
+    "admin",
+    "read:device:all",
+  ]);
   const sessionObject = await orchestrator.createSession(activatedUser);
 
   return { activatedUser, sessionObject };
@@ -54,7 +57,7 @@ describe("GET /api/v1/devices/stats", () => {
       expect(response.status).toBe(403);
 
       const responseBody = await response.json();
-      expect(responseBody.action).toContain("read:device:all");
+      expect(responseBody.action).toContain("admin");
     });
   });
 
@@ -67,6 +70,26 @@ describe("GET /api/v1/devices/stats", () => {
       const sessionObject = await orchestrator.createSession(activatedUser);
 
       expect(activatedUser.features).toContain("manage:device");
+
+      const response = await getStats({ sessionToken: sessionObject.token });
+      expect(response.status).toBe(403);
+    });
+
+    test("With `read:device:all` but not `admin`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["read:device:all"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await getStats({ sessionToken: sessionObject.token });
+      expect(response.status).toBe(403);
+    });
+
+    test("With `admin` but not `read:device:all`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["admin"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
 
       const response = await getStats({ sessionToken: sessionObject.token });
       expect(response.status).toBe(403);

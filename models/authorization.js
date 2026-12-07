@@ -4,9 +4,7 @@ const availableFeatures = [
   // ADMIN
   // Marcador explícito, gravado em `users.features`, de quem enxerga o painel
   // administrativo. Não concede nada por si: cada ação continua exigindo a sua
-  // feature granular (`update:user:others` e companhia). A separação é de
-  // propósito — "vê o painel" e "pode mexer em outro usuário" são perguntas
-  // diferentes, e antes o painel inferia a primeira a partir da segunda.
+  // feature granular (`update:user:others` e companhia) em conjunto com `admin`.
   "admin",
 
   // USER
@@ -75,7 +73,10 @@ function can(user, feature, resource) {
   if (feature === "update:user" && resource) {
     authorized = false;
 
-    if (user.id === resource.id || can(user, "update:user:others")) {
+    if (
+      user.id === resource.id ||
+      (can(user, "admin") && can(user, "update:user:others"))
+    ) {
       authorized = true;
     }
   }
@@ -83,7 +84,10 @@ function can(user, feature, resource) {
   if (feature === "delete:user" && resource) {
     authorized = false;
 
-    if (user.id === resource.id || can(user, "delete:user:others")) {
+    if (
+      user.id === resource.id ||
+      (can(user, "admin") && can(user, "delete:user:others"))
+    ) {
       authorized = true;
     }
   }
@@ -189,7 +193,7 @@ function filterOutput(user, feature, resource) {
       },
     };
 
-    if (can(user, "read:status:all")) {
+    if (can(user, "admin") && can(user, "read:status:all")) {
       output.dependencies.database.version =
         resource.dependencies.database.version;
     }

@@ -8,8 +8,16 @@ import { ValidationError } from "infra/errors.js";
 
 export default createRouter()
   .use(controller.injectAnonymousOrUser)
-  .put(controller.canRequest("manage:supporter"), putHandler)
-  .delete(controller.canRequest("manage:supporter"), deleteHandler)
+  .put(
+    controller.canRequest("admin"),
+    controller.canRequest("manage:supporter"),
+    putHandler,
+  )
+  .delete(
+    controller.canRequest("admin"),
+    controller.canRequest("manage:supporter"),
+    deleteHandler,
+  )
   .handler(controller.errorHandlers);
 
 const NO_STORE = "no-store, no-cache, max-age=0, must-revalidate";

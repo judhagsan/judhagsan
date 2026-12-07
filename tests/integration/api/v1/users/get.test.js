@@ -18,7 +18,10 @@ beforeEach(async () => {
 async function createAdmin() {
   const createdUser = await orchestrator.createUser();
   const activatedUser = await orchestrator.activateUser(createdUser);
-  await orchestrator.addFeaturesToUser(activatedUser, ["read:user:all"]);
+  await orchestrator.addFeaturesToUser(activatedUser, [
+    "admin",
+    "read:user:all",
+  ]);
   const sessionObject = await orchestrator.createSession(activatedUser);
 
   return { createdUser, sessionObject };
@@ -42,16 +45,38 @@ describe("GET /api/v1/users", () => {
       expect(responseBody).toEqual({
         name: "ForbiddenError",
         message: "Você não possui permissão para executar esta ação.",
-        action: 'Verifique se o seu usuário possui a feature "read:user:all"',
+        action: 'Verifique se o seu usuário possui a feature "admin"',
         status_code: 403,
       });
     });
   });
 
   describe("Default user", () => {
-    test("Without `read:user:all`", async () => {
+    test("Without `admin` and `read:user:all`", async () => {
       const createdUser = await orchestrator.createUser();
       const activatedUser = await orchestrator.activateUser(createdUser);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await listUsers({ sessionToken: sessionObject.token });
+
+      expect(response.status).toBe(403);
+    });
+
+    test("With `read:user:all` but without `admin`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["read:user:all"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await listUsers({ sessionToken: sessionObject.token });
+
+      expect(response.status).toBe(403);
+    });
+
+    test("With `admin` but without `read:user:all`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["admin"]);
       const sessionObject = await orchestrator.createSession(activatedUser);
 
       const response = await listUsers({ sessionToken: sessionObject.token });

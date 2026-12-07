@@ -203,13 +203,42 @@ describe("DELETE /api/v1/users/[username]", () => {
     });
   });
 
-  describe("Admin user (delete:user:others)", () => {
+  describe("Admin user (admin + delete:user:others)", () => {
+    test("With `delete:user:others` without `admin` cannot delete another user", async () => {
+      const privilegedUser = await orchestrator.createUser({
+        username: "notadminwithdelete",
+      });
+      await orchestrator.activateUser(privilegedUser);
+      await orchestrator.addFeaturesToUser(privilegedUser, [
+        "delete:user:others",
+      ]);
+      const sessionObject = await orchestrator.createSession(privilegedUser);
+
+      const target = await orchestrator.createUser({
+        username: "targetofnotadmin",
+      });
+      await orchestrator.activateUser(target);
+
+      const response = await fetch(
+        `${webserver.origin}/api/v1/users/${target.username}`,
+        {
+          method: "DELETE",
+          headers: { Cookie: `session_id=${sessionObject.token}` },
+        },
+      );
+
+      expect(response.status).toBe(403);
+    });
+
     test("Can delete another user", async () => {
       const adminUser = await orchestrator.createUser({
         username: "adminuser",
       });
       await orchestrator.activateUser(adminUser);
-      await orchestrator.addFeaturesToUser(adminUser, ["delete:user:others"]);
+      await orchestrator.addFeaturesToUser(adminUser, [
+        "admin",
+        "delete:user:others",
+      ]);
       const adminSession = await orchestrator.createSession(adminUser);
 
       const victim = await orchestrator.createUser({

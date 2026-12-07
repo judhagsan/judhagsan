@@ -29,6 +29,13 @@ export default function SessaoPage() {
   const { activePanel, close: closeSidePanel } = useSidePanel();
   const { t } = useLanguage();
 
+  const canReadUsers = Boolean(
+    isAdmin && user?.features?.includes("read:user:all"),
+  );
+  const canReadDeviceStats = Boolean(
+    isAdmin && user?.features?.includes("read:device:all"),
+  );
+
   useEffect(() => {
     if (!isLoading && !isLoggedIn) {
       router.replace("/login");
@@ -108,14 +115,14 @@ export default function SessaoPage() {
                 liberou. Some quando um painel lateral abre, pelo mesmo motivo
                 do card do Pindorama: os dois disputam o mesmo espaço no
                 desktop. */}
-            {isLoggedIn && isAdmin && (
+            {isLoggedIn && (canReadUsers || canReadDeviceStats) && (
               <div
                 className={`w-full lg:w-1/2 shrink-0 lg:self-start flex flex-col gap-4 ${
                   activePanel ? "lg:hidden" : ""
                 }`}
               >
-                <CardAdminUsuarios />
-                <CardAdminHardware />
+                {canReadUsers && <CardAdminUsuarios />}
+                {canReadDeviceStats && <CardAdminHardware />}
               </div>
             )}
 

@@ -57,10 +57,50 @@ describe("models/authorization.js", () => {
       expect(authorization.can(adminUser, "read:status:all")).toBe(false);
       expect(authorization.can(adminUser, "send:release_email")).toBe(false);
     });
+
+    test("`update:user:others` and `delete:user:others` require `admin` on target resource", () => {
+      const targetUser = { id: "user-2" };
+
+      expect(
+        authorization.can(
+          { id: "user-1", features: ["update:user", "update:user:others"] },
+          "update:user",
+          targetUser,
+        ),
+      ).toBe(false);
+      expect(
+        authorization.can(
+          {
+            id: "user-1",
+            features: ["admin", "update:user", "update:user:others"],
+          },
+          "update:user",
+          targetUser,
+        ),
+      ).toBe(true);
+
+      expect(
+        authorization.can(
+          { id: "user-1", features: ["delete:user", "delete:user:others"] },
+          "delete:user",
+          targetUser,
+        ),
+      ).toBe(false);
+      expect(
+        authorization.can(
+          {
+            id: "user-1",
+            features: ["admin", "delete:user", "delete:user:others"],
+          },
+          "delete:user",
+          targetUser,
+        ),
+      ).toBe(true);
+    });
   });
 
   describe(".filterOutput() with `read:user:all`", () => {
-    const adminUser = { features: ["read:user:all"] };
+    const adminUser = { features: ["admin", "read:user:all"] };
 
     const storedUsers = [
       {
@@ -200,6 +240,33 @@ describe("models/authorization.js", () => {
       expect(result).not.toHaveProperty("features");
       expect(result).not.toHaveProperty("email");
       expect(result).not.toHaveProperty("password");
+    });
+
+    test("`read:status` exposes `database.version` only with `admin` and `read:status:all`", () => {
+      const statusResource = {
+        updated_at: "2026-01-01T00:00:00.000Z",
+        dependencies: {
+          database: {
+            version: "16.0",
+            max_connections: 100,
+            opened_connections: 1,
+          },
+        },
+      };
+
+      const withoutAdmin = authorization.filterOutput(
+        { features: ["read:status:all"] },
+        "read:status",
+        statusResource,
+      );
+      expect(withoutAdmin.dependencies.database).not.toHaveProperty("version");
+
+      const withAdmin = authorization.filterOutput(
+        { features: ["admin", "read:status:all"] },
+        "read:status",
+        statusResource,
+      );
+      expect(withAdmin.dependencies.database.version).toBe("16.0");
     });
   });
 });
