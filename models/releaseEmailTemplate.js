@@ -287,9 +287,9 @@ function buildReleaseEmail({
   <body style="margin:0;padding:0;background-color:#0b0b0f;color:#fffffe;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b0b0f" style="width:100%;border-collapse:collapse;background-color:#0b0b0f;">
       <tr>
-        <td class="email-desktop" align="center" valign="top" style="padding:32px 28px 40px;${PERSPECTIVE_GRID_STYLE}">
-          <!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;border-collapse:collapse;">
+        <td class="email-desktop" align="center" valign="top" style="padding:32px 20px 40px;${PERSPECTIVE_GRID_STYLE}">
+          <!--[if mso]><table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;border-collapse:collapse;">
             <tr>
               <td align="center" style="padding:0 0 28px 0;">
                 <a href="${escapeHtml(cleanOrigin)}" style="display:inline-block;padding:10px 18px;color:#fffffe;text-decoration:none;">

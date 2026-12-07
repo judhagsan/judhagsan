@@ -95,7 +95,7 @@ markdown.renderer.rules.image = (tokens, index, _options, _env, self) => {
   const src = token.attrGet("src");
   if (!src) return escape(alt);
   const title = token.attrGet("title");
-  return `<img src="${escape(src)}" alt="${escape(alt)}"${title ? ` title="${escape(title)}"` : ""} width="508" border="0" style="display:block;width:100%;max-width:508px;height:auto;margin:16px auto;border:0;border-radius:8px;color:#d4d4d8;" />`;
+  return `<img src="${escape(src)}" alt="${escape(alt)}"${title ? ` title="${escape(title)}"` : ""} width="588" border="0" style="display:block;width:100%;max-width:588px;height:auto;margin:16px auto;border:0;border-radius:8px;color:#d4d4d8;" />`;
 };
 markdown.renderer.rules.code_inline = (tokens, index) =>
   `<code style="background-color:#1c1c22;border:1px solid #2e2e38;border-radius:4px;padding:1px 5px;color:#fffffe;font-family:monospace;font-size:13px;overflow-wrap:anywhere;">${escape(tokens[index].content)}</code>`;
