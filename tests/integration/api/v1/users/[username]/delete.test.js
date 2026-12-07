@@ -1,5 +1,7 @@
 import orchestrator from "tests/orchestrator.js";
+import database from "infra/database.js";
 import user from "models/user.js";
+import userDevice from "models/userDevice.js";
 import session from "models/session.js";
 import webserver from "infra/webserver.js";
 
@@ -65,6 +67,78 @@ describe("DELETE /api/v1/users/[username]", () => {
       await expect(
         session.findOneValidByToken(ownSession.token),
       ).rejects.toThrow("Usuário não possui sessão ativa.");
+    });
+
+    test("Keeps hardware permanently anonymized after account deletion", async () => {
+      const user1 = await orchestrator.createUser({
+        username: "permhwuser1",
+      });
+      await orchestrator.activateUser(user1);
+      const session1 = await orchestrator.createSession(user1);
+
+      const user2 = await orchestrator.createUser({
+        username: "permhwuser2",
+      });
+      await orchestrator.activateUser(user2);
+      const session2 = await orchestrator.createSession(user2);
+
+      const d1 = await userDevice.upsert({
+        userId: user1.id,
+        hardwareUuid: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        os: "Windows 11",
+        cpu: "AMD Ryzen 7",
+        ramBytes: 32 * 1024 * 1024 * 1024,
+        gpu: "NVIDIA GeForce RTX 4070",
+        tablet: "Wacom Intuos",
+        monitor: "Dell U2723QE",
+        pindoramaVersion: "0.6.2",
+      });
+      const d2 = await userDevice.upsert({
+        userId: user2.id,
+        hardwareUuid: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        os: "Linux",
+        cpu: "Intel Core i5",
+        ramBytes: 16 * 1024 * 1024 * 1024,
+        gpu: "NVIDIA GeForce RTX 3060",
+        pindoramaVersion: "0.6.2",
+      });
+
+      const r1 = await fetch(
+        `${webserver.origin}/api/v1/users/${user1.username}`,
+        {
+          method: "DELETE",
+          headers: { Cookie: `session_id=${session1.token}` },
+        },
+      );
+      expect(r1.status).toBe(204);
+
+      const r2 = await fetch(
+        `${webserver.origin}/api/v1/users/${user2.username}`,
+        {
+          method: "DELETE",
+          headers: { Cookie: `session_id=${session2.token}` },
+        },
+      );
+      expect(r2.status).toBe(204);
+
+      const persisted = await database.query({
+        text: `
+          SELECT id, user_id, hardware_uuid, os, cpu, ram_bytes, gpu, tablet, monitor, pindorama_version
+          FROM user_devices
+          WHERE id = ANY($1::uuid[])
+          ORDER BY os ASC
+        ;`,
+        values: [[d1.id, d2.id]],
+      });
+
+      expect(persisted.rows).toHaveLength(2);
+      for (const row of persisted.rows) {
+        expect(row.user_id).toBeNull();
+        expect(row.hardware_uuid).toBeNull();
+      }
+      expect(persisted.rows[0].os).toBe("Linux");
+      expect(persisted.rows[1].os).toBe("Windows 11");
+      expect(persisted.rows[1].tablet).toBe("Wacom Intuos");
     });
 
     test("Cannot delete another user", async () => {

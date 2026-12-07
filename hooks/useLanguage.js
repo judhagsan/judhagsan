@@ -88,21 +88,14 @@ const translations = {
     "Texto nao divulgar":
       "Pedimos para não divulgar publicamente antes de termos chance de corrigir.",
 
-    // Devices Card
-    Dispositivos: "Dispositivos",
+    // Hardware labels
     "Carregando...": "Carregando...",
-    "Erro ao carregar dispositivos": "Erro ao carregar dispositivos.",
-    "Nenhum dispositivo registrado":
-      "Nenhum dispositivo registrado. Faça login pelo Pindorama no seu computador.",
     SO: "SO",
     CPU: "CPU",
     RAM: "RAM",
     GPU: "GPU",
     Monitor: "Monitor",
     Mesa: "Mesa",
-    pausado: "pausado",
-    Retomar: "Retomar",
-    Pausar: "Pausar",
     Excluir: "Excluir",
 
     // User Card
@@ -426,21 +419,14 @@ const translations = {
     "Texto nao divulgar":
       "We ask you not to disclose publicly before we have a chance to fix it.",
 
-    // Devices Card
-    Dispositivos: "Devices",
+    // Hardware labels
     "Carregando...": "Loading...",
-    "Erro ao carregar dispositivos": "Error loading devices.",
-    "Nenhum dispositivo registrado":
-      "No registered devices. Log in through Pindorama on your computer.",
     SO: "OS",
     CPU: "CPU",
     RAM: "RAM",
     GPU: "GPU",
     Monitor: "Monitor",
     Mesa: "Tablet",
-    pausado: "paused",
-    Retomar: "Resume",
-    Pausar: "Pause",
     Excluir: "Delete",
 
     // User Card

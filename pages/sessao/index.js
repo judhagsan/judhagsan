@@ -6,7 +6,6 @@ import { useRouter } from "next/router";
 import { MailIcon, PencilIcon } from "@primer/octicons-react";
 import CardYoutube from "../components/cardYoutube";
 import CardUsuario from "../components/CardUsuario";
-import CardDispositivos from "../components/CardDispositivos";
 import CardApoiar from "../components/CardApoiar";
 import CardSessao from "../components/CardSessao";
 import CardNormal from "../components/CardNormal";
@@ -90,18 +89,6 @@ export default function SessaoPage() {
                 nenhum para gerenciar o próprio apoio. */}
             {isLoggedIn && !isAdmin && <CardApoiar />}
           </div>
-
-          {/* Coluna da direita: Dispositivos. Escondida enquanto o painel
-              lateral estiver aberto para não sobrepor. */}
-          {isLoggedIn && (
-            <div
-              className={`w-full lg:absolute lg:top-8 lg:right-0 lg:w-1/4 lg:max-h-[calc(100%-2rem)] flex-col gap-4 lg:overflow-y-auto lg:pl-4 ${
-                activePanel ? "hidden lg:flex" : "flex"
-              }`}
-            >
-              <CardDispositivos />
-            </div>
-          )}
 
           {/* Área central: Pindorama (usuário comum), painel admin ou painel
               lateral.

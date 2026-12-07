@@ -1,5 +1,6 @@
 import orchestrator from "tests/orchestrator.js";
 import user from "models/user.js";
+import userDevice from "models/userDevice.js";
 import webserver from "infra/webserver.js";
 
 beforeAll(async () => {
@@ -92,6 +93,36 @@ describe("GET /api/v1/user/export", () => {
       expect(body.activation_tokens[0]).not.toHaveProperty("updated_at");
       expect(body.activation_tokens[0]).not.toHaveProperty("token");
       expect(Date.parse(body.activation_tokens[0].created_at)).not.toBeNaN();
+    });
+
+    test("Includes registered devices for LGPD portability", async () => {
+      const userObject = await orchestrator.createUser({
+        username: "deviceexporter",
+        email: "deviceexporter@judhagsan.com",
+      });
+      await orchestrator.activateUser(userObject);
+      const sessionObject = await orchestrator.createSession(userObject);
+
+      await userDevice.upsert({
+        userId: userObject.id,
+        hardwareUuid: "55555555-5555-5555-5555-555555555555",
+        os: "macOS 15",
+        cpu: "Apple M3",
+        ramBytes: 24 * 1024 * 1024 * 1024,
+        gpu: "Apple M3 GPU",
+        pindoramaVersion: "0.6.2",
+      });
+
+      const response = await fetch(`${webserver.origin}/api/v1/user/export`, {
+        headers: { Cookie: `session_id=${sessionObject.token}` },
+      });
+
+      expect(response.status).toBe(200);
+      const body = await response.json();
+
+      expect(body.devices).toHaveLength(1);
+      expect(body.devices[0].os).toBe("macOS 15");
+      expect(body.devices[0].cpu).toBe("Apple M3");
     });
   });
 });

@@ -1,4 +1,5 @@
 import orchestrator from "tests/orchestrator.js";
+import user from "models/user.js";
 import userDevice from "models/userDevice.js";
 import webserver from "infra/webserver.js";
 
@@ -103,6 +104,24 @@ describe("GET /api/v1/devices/stats", () => {
       expect(responseBody.dimensions.os).toEqual([
         { value: "Windows 11", count: 2 },
         { value: "Linux", count: 1 },
+      ]);
+    });
+
+    test("Retains anonymized device counts after the user account is deleted", async () => {
+      const { sessionObject } = await createReader();
+      const deletedOwner = await orchestrator.activateUser(
+        await orchestrator.createUser({ username: "deletedhwowner" }),
+      );
+
+      await addDevice(deletedOwner.id, "uuid-deleted-1", { os: "macOS 15" });
+      await user.remove(deletedOwner.username);
+
+      const response = await getStats({ sessionToken: sessionObject.token });
+      const responseBody = await response.json();
+
+      expect(responseBody.total).toBe(1);
+      expect(responseBody.dimensions.os).toEqual([
+        { value: "macOS 15", count: 1 },
       ]);
     });
 
