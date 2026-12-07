@@ -18,8 +18,8 @@ export default function CardPrivacidade({ onClose }) {
 
   const lastUpdateLabel =
     language === "en"
-      ? "Last update: November 24, 2026"
-      : "Última atualização: 24 de novembro de 2026";
+      ? "Last update: December 7, 2026"
+      : "Última atualização: 7 de dezembro de 2026";
 
   return (
     <CardNormal
@@ -108,20 +108,19 @@ export default function CardPrivacidade({ onClose }) {
                 <span className="text-white">
                   Device specifications (Pindorama telemetry):
                 </span>{" "}
-                when logging into the Software, we record a unique hardware
-                identifier (stable motherboard UUID, used only to deduplicate
-                the same computer between sessions), operating system, processor
-                (CPU), RAM memory, graphics card (GPU), connected monitors
-                (resolution and refresh rate), drawing tablet (manufacturer and
-                model, when connected), and Pindorama version. This information
-                is used exclusively for bug diagnosis, support, and development
-                of Software compatibility with different hardware setups. You
-                can view, pause updates, or delete this information at any time
-                in{" "}
-                <span className="text-white underline font-semibold">
-                  /sessao
-                </span>
-                .
+                when logging into the Software, we automatically record a unique
+                hardware identifier (stable motherboard UUID, used only to
+                deduplicate the same computer between sessions), operating
+                system, processor (CPU), RAM memory, graphics card (GPU),
+                connected monitors (resolution and refresh rate), drawing tablet
+                (manufacturer and model, when connected), and Pindorama version.
+                This information is used for bug diagnosis, support, aggregate
+                hardware statistics, and development of Software compatibility
+                with different hardware setups. These records cannot be paused
+                or deleted individually through the dashboard; upon account
+                deletion, the user link and the unique hardware identifier are
+                permanently removed, leaving only the anonymized hardware
+                specifications permanently stored.
               </li>
             </ul>
           </Section>
@@ -138,9 +137,10 @@ export default function CardPrivacidade({ onClose }) {
                 permission in your dashboard).
               </li>
               <li>
-                Bug diagnosis, technical support, and development of Software
-                compatibility with different hardware setups (via device
-                specifications collected upon login).
+                Bug diagnosis, technical support, aggregate hardware statistics,
+                and development of Software compatibility with different
+                hardware setups (via device specifications collected upon
+                login).
               </li>
               <li>
                 Security assurance (fraud prevention, abuse prevention, and
@@ -153,15 +153,18 @@ export default function CardPrivacidade({ onClose }) {
             <ul className="list-disc pl-5 flex flex-col gap-1">
               <li>
                 <span className="text-white">Consent</span> — provided during
-                registration upon accepting this policy.
+                registration upon accepting this policy and for optional news
+                emails.
               </li>
               <li>
                 <span className="text-white">Contract execution</span> — to
-                provide the requested service (login, Software distribution).
+                provide and support the requested service (login, Software
+                distribution, and hardware compatibility).
               </li>
               <li>
                 <span className="text-white">Legitimate interest</span> — for
-                operational security and fraud prevention.
+                operational security, fraud prevention, bug diagnosis, and
+                aggregate hardware statistics to evolve the Software.
               </li>
             </ul>
           </Section>
@@ -207,12 +210,12 @@ export default function CardPrivacidade({ onClose }) {
                 is required by legal obligation).
               </li>
               <li>
-                Device specifications: as long as the device is in use. You can
-                delete manually at any time in{" "}
-                <span className="text-white underline font-semibold">
-                  /sessao
-                </span>
-                .
+                Device specifications: linked to your account and unique
+                hardware identifier while the registration is active, with no
+                option for individual deletion. Upon account deletion, the user
+                link and unique hardware identifier are removed, and the
+                anonymized hardware specifications remain permanently stored for
+                statistical and compatibility purposes.
               </li>
               <li>
                 Server logs: retained for the standard duration set by the
@@ -350,21 +353,20 @@ export default function CardPrivacidade({ onClose }) {
                 <span className="text-white">
                   Especificações do dispositivo (telemetria do Pindorama):
                 </span>{" "}
-                ao fazer login no Software, registramos identificador único do
-                hardware (UUID estável da placa-mãe, usado apenas para
-                deduplicar o mesmo computador entre sessões), sistema
-                operacional, processador (CPU), memória RAM, placa gráfica
-                (GPU), monitores conectados (resolução e taxa de atualização),
-                mesa digitalizadora (fabricante e modelo, quando conectada) e
-                versão do Pindorama. Essa informação é usada exclusivamente para
-                diagnóstico de bugs, suporte e desenvolvimento da
-                compatibilidade do Software com diferentes hardwares. Você pode
-                visualizar, pausar a atualização ou excluir essas informações a
-                qualquer momento em{" "}
-                <span className="text-white underline font-semibold">
-                  /sessao
-                </span>
-                .
+                ao fazer login no Software, registramos automaticamente um
+                identificador único do hardware (UUID estável da placa-mãe,
+                usado apenas para deduplicar o mesmo computador entre sessões),
+                sistema operacional, processador (CPU), memória RAM, placa
+                gráfica (GPU), monitores conectados (resolução e taxa de
+                atualização), mesa digitalizadora (fabricante e modelo, quando
+                conectada) e versão do Pindorama. Essa informação é usada para
+                diagnóstico de bugs, suporte, estatísticas agregadas de hardware
+                e desenvolvimento da compatibilidade do Software com diferentes
+                configurações. Esses registros não podem ser pausados nem
+                excluídos individualmente pelo painel; caso a conta seja
+                excluída, o vínculo com o usuário e o identificador único de
+                hardware são removidos, permanecendo apenas as especificações
+                técnicas anonimizadas de forma permanente.
               </li>
             </ul>
           </Section>
@@ -381,9 +383,10 @@ export default function CardPrivacidade({ onClose }) {
                 login e remover a permissão no seu painel).
               </li>
               <li>
-                Diagnóstico de bugs, suporte técnico e desenvolvimento da
-                compatibilidade do Software com diferentes hardwares (via
-                especificações de dispositivo coletadas após login).
+                Diagnóstico de bugs, suporte técnico, estatísticas agregadas de
+                hardware e desenvolvimento da compatibilidade do Software com
+                diferentes configurações (via especificações de dispositivo
+                coletadas após login).
               </li>
               <li>
                 Garantia de segurança (prevenção de fraude, abuso e detecção de
@@ -396,15 +399,18 @@ export default function CardPrivacidade({ onClose }) {
             <ul className="list-disc pl-5 flex flex-col gap-1">
               <li>
                 <span className="text-white">Consentimento</span> — fornecido no
-                cadastro, ao aceitar esta política.
+                cadastro ao aceitar esta política e para o envio opcional de
+                novidades por email.
               </li>
               <li>
                 <span className="text-white">Execução de contrato</span> — para
-                prover o serviço solicitado (login, distribuição do Software).
+                prover e dar suporte ao serviço solicitado (login, distribuição
+                do Software e compatibilidade de hardware).
               </li>
               <li>
                 <span className="text-white">Legítimo interesse</span> — para
-                segurança operacional e prevenção a fraudes.
+                segurança operacional, prevenção a fraudes, diagnóstico técnico
+                e estatísticas agregadas de hardware para evolução do Software.
               </li>
             </ul>
           </Section>
@@ -450,12 +456,13 @@ export default function CardPrivacidade({ onClose }) {
                 guarda for exigida por obrigação legal).
               </li>
               <li>
-                Especificações de dispositivo: enquanto o dispositivo estiver em
-                uso. Você pode excluir manualmente a qualquer momento em{" "}
-                <span className="text-white underline font-semibold">
-                  /sessao
-                </span>
-                .
+                Especificações de dispositivo: vinculadas à conta e ao
+                identificador único de hardware enquanto o cadastro estiver
+                ativo, sem opção de exclusão individual. Após a exclusão da
+                conta, o vínculo com o usuário e o identificador único do
+                hardware são removidos, e as especificações técnicas
+                anonimizadas permanecem armazenadas de forma permanente para
+                fins estatísticos e de compatibilidade.
               </li>
               <li>
                 Logs de servidor: retidos pelo prazo padrão do provedor de

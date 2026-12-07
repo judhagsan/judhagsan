@@ -19,7 +19,7 @@ describe("GET /api/v1/migrations", () => {
       expect(responseBody).toEqual({
         name: "ForbiddenError",
         message: "Você não possui permissão para executar esta ação.",
-        action: 'Verifique se o seu usuário possui a feature "read:migration"',
+        action: 'Verifique se o seu usuário possui a feature "admin"',
         status_code: 403,
       });
     });
@@ -44,17 +44,50 @@ describe("GET /api/v1/migrations", () => {
       expect(responseBody).toEqual({
         name: "ForbiddenError",
         message: "Você não possui permissão para executar esta ação.",
-        action: 'Verifique se o seu usuário possui a feature "read:migration"',
+        action: 'Verifique se o seu usuário possui a feature "admin"',
         status_code: 403,
       });
+    });
+
+    test("With `read:migration` but without `admin`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(createdUser, ["read:migration"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await fetch(`${webserver.origin}/api/v1/migrations`, {
+        headers: {
+          Cookie: `session_id=${sessionObject.token}`,
+        },
+      });
+
+      expect(response.status).toBe(403);
+    });
+
+    test("With `admin` but without `read:migration`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(createdUser, ["admin"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await fetch(`${webserver.origin}/api/v1/migrations`, {
+        headers: {
+          Cookie: `session_id=${sessionObject.token}`,
+        },
+      });
+
+      expect(response.status).toBe(403);
     });
   });
 
   describe("Privileged user", () => {
-    test("With `read:migration`", async () => {
+    test("With `admin` and `read:migration`", async () => {
       const createdUser = await orchestrator.createUser();
       const activatedUser = await orchestrator.activateUser(createdUser);
-      await orchestrator.addFeaturesToUser(createdUser, ["read:migration"]);
+      await orchestrator.addFeaturesToUser(createdUser, [
+        "admin",
+        "read:migration",
+      ]);
       const sessionObject = await orchestrator.createSession(activatedUser);
 
       const response = await fetch(`${webserver.origin}/api/v1/migrations`, {

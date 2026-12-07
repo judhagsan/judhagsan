@@ -1,4 +1,5 @@
 import orchestrator from "tests/orchestrator.js";
+import user from "models/user.js";
 import userDevice from "models/userDevice.js";
 import webserver from "infra/webserver.js";
 
@@ -18,7 +19,10 @@ beforeEach(async () => {
 async function createReader() {
   const createdUser = await orchestrator.createUser();
   const activatedUser = await orchestrator.activateUser(createdUser);
-  await orchestrator.addFeaturesToUser(activatedUser, ["read:device:all"]);
+  await orchestrator.addFeaturesToUser(activatedUser, [
+    "admin",
+    "read:device:all",
+  ]);
   const sessionObject = await orchestrator.createSession(activatedUser);
 
   return { activatedUser, sessionObject };
@@ -53,7 +57,7 @@ describe("GET /api/v1/devices/stats", () => {
       expect(response.status).toBe(403);
 
       const responseBody = await response.json();
-      expect(responseBody.action).toContain("read:device:all");
+      expect(responseBody.action).toContain("admin");
     });
   });
 
@@ -66,6 +70,26 @@ describe("GET /api/v1/devices/stats", () => {
       const sessionObject = await orchestrator.createSession(activatedUser);
 
       expect(activatedUser.features).toContain("manage:device");
+
+      const response = await getStats({ sessionToken: sessionObject.token });
+      expect(response.status).toBe(403);
+    });
+
+    test("With `read:device:all` but not `admin`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["read:device:all"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await getStats({ sessionToken: sessionObject.token });
+      expect(response.status).toBe(403);
+    });
+
+    test("With `admin` but not `read:device:all`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["admin"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
 
       const response = await getStats({ sessionToken: sessionObject.token });
       expect(response.status).toBe(403);
@@ -103,6 +127,24 @@ describe("GET /api/v1/devices/stats", () => {
       expect(responseBody.dimensions.os).toEqual([
         { value: "Windows 11", count: 2 },
         { value: "Linux", count: 1 },
+      ]);
+    });
+
+    test("Retains anonymized device counts after the user account is deleted", async () => {
+      const { sessionObject } = await createReader();
+      const deletedOwner = await orchestrator.activateUser(
+        await orchestrator.createUser({ username: "deletedhwowner" }),
+      );
+
+      await addDevice(deletedOwner.id, "uuid-deleted-1", { os: "macOS 15" });
+      await user.remove(deletedOwner.username);
+
+      const response = await getStats({ sessionToken: sessionObject.token });
+      const responseBody = await response.json();
+
+      expect(responseBody.total).toBe(1);
+      expect(responseBody.dimensions.os).toEqual([
+        { value: "macOS 15", count: 1 },
       ]);
     });
 

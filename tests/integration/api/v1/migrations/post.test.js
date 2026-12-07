@@ -21,8 +21,7 @@ describe("POST /api/v1/migrations", () => {
       expect(responseBody).toEqual({
         name: "ForbiddenError",
         message: "Você não possui permissão para executar esta ação.",
-        action:
-          'Verifique se o seu usuário possui a feature "create:migration"',
+        action: 'Verifique se o seu usuário possui a feature "admin"',
         status_code: 403,
       });
     });
@@ -48,18 +47,52 @@ describe("POST /api/v1/migrations", () => {
       expect(responseBody).toEqual({
         name: "ForbiddenError",
         message: "Você não possui permissão para executar esta ação.",
-        action:
-          'Verifique se o seu usuário possui a feature "create:migration"',
+        action: 'Verifique se o seu usuário possui a feature "admin"',
         status_code: 403,
       });
+    });
+
+    test("With `create:migration` but without `admin`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(createdUser, ["create:migration"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await fetch(`${webserver.origin}/api/v1/migrations`, {
+        method: "POST",
+        headers: {
+          Cookie: `session_id=${sessionObject.token}`,
+        },
+      });
+
+      expect(response.status).toBe(403);
+    });
+
+    test("With `admin` but without `create:migration`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(createdUser, ["admin"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+
+      const response = await fetch(`${webserver.origin}/api/v1/migrations`, {
+        method: "POST",
+        headers: {
+          Cookie: `session_id=${sessionObject.token}`,
+        },
+      });
+
+      expect(response.status).toBe(403);
     });
   });
 
   describe("Privileged user", () => {
-    test("With `create:migration`", async () => {
+    test("With `admin` and `create:migration`", async () => {
       const createdUser = await orchestrator.createUser();
       const activatedUser = await orchestrator.activateUser(createdUser);
-      await orchestrator.addFeaturesToUser(createdUser, ["create:migration"]);
+      await orchestrator.addFeaturesToUser(createdUser, [
+        "admin",
+        "create:migration",
+      ]);
       const sessionObject = await orchestrator.createSession(activatedUser);
 
       const response = await fetch(`${webserver.origin}/api/v1/migrations`, {

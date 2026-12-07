@@ -4,7 +4,11 @@ import userDevice from "models/userDevice.js";
 
 export default createRouter()
   .use(controller.injectAnonymousOrUser)
-  .get(controller.canRequest("read:device:all"), getHandler)
+  .get(
+    controller.canRequest("admin"),
+    controller.canRequest("read:device:all"),
+    getHandler,
+  )
   .handler(controller.errorHandlers);
 
 async function getHandler(request, response) {

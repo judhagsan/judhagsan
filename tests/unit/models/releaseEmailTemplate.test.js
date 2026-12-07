@@ -18,6 +18,7 @@ describe("models/releaseEmailTemplate.js", () => {
     });
 
     expect(result.subject).toBe("Pindorama v0.6.2 para Ana");
+    expect(result.html).toContain("max-width:640px");
     expect(result.html).toContain("Olá, Ana!");
     expect(result.html).toContain("Pindorama v0.6.2");
     expect(result.html).toContain("Apoiador do Pindorama");

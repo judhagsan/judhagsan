@@ -329,13 +329,13 @@ export default function EmailMarkdownEditor({
       <textarea
         ref={textarea}
         id={id}
-        rows={fullPage ? 10 : 6}
+        rows={fullPage ? 16 : 6}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled || uploading}
         maxLength={12000}
         placeholder={placeholder}
-        className={`win-input text-sm leading-relaxed resize-y ${fullPage ? "min-h-[12rem]" : "min-h-[8rem]"}`}
+        className={`win-input text-sm leading-relaxed resize-y ${fullPage ? "min-h-[20rem]" : "min-h-[8rem]"}`}
       />
       {error && (
         <p role="alert" className="text-xs text-red-300">

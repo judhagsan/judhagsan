@@ -50,11 +50,34 @@ describe("GET /api/v1/status", () => {
   });
 
   describe("Privileged user", () => {
-    test("With `read:status:all`", async () => {
+    test("With `read:status:all` without `admin` omits `database.version`", async () => {
       const privilegedUser = await orchestrator.createUser();
       const activatedPrivilegedUser =
         await orchestrator.activateUser(privilegedUser);
       await orchestrator.addFeaturesToUser(privilegedUser, ["read:status:all"]);
+      const privilegedUserSession = await orchestrator.createSession(
+        activatedPrivilegedUser,
+      );
+
+      const response = await fetch(`${webserver.origin}/api/v1/status`, {
+        headers: {
+          Cookie: `session_id=${privilegedUserSession.token}`,
+        },
+      });
+      expect(response.status).toBe(200);
+
+      const responseBody = await response.json();
+      expect(responseBody.dependencies.database).not.toHaveProperty("version");
+    });
+
+    test("With `admin` and `read:status:all`", async () => {
+      const privilegedUser = await orchestrator.createUser();
+      const activatedPrivilegedUser =
+        await orchestrator.activateUser(privilegedUser);
+      await orchestrator.addFeaturesToUser(privilegedUser, [
+        "admin",
+        "read:status:all",
+      ]);
       const privilegedUserSession = await orchestrator.createSession(
         activatedPrivilegedUser,
       );

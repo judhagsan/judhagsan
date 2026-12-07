@@ -1,4 +1,5 @@
 import orchestrator from "tests/orchestrator.js";
+import database from "infra/database.js";
 import webserver from "infra/webserver.js";
 
 beforeAll(async () => {
@@ -62,7 +63,8 @@ describe("POST /api/v1/devices", () => {
     expect(Number(device1.ram_bytes)).toBe(16000000000);
     expect(device1.upload_paused).toBe(false);
 
-    // Second upsert with same hardware_uuid must dedupe (same id, updated last_seen_at)
+    // Segundo upsert com mesmo hardware_uuid deduplica na mesma linha e
+    // atualiza os dados normalmente.
     const r2 = await authenticatedFetch(
       "/api/v1/devices",
       {
@@ -77,15 +79,11 @@ describe("POST /api/v1/devices", () => {
     expect(device2.id).toBe(device1.id);
     expect(device2.pindorama_version).toBe("0.0.6");
 
-    // GET should return one device
-    const rList = await authenticatedFetch(
-      "/api/v1/devices",
-      {},
-      session.token,
-    );
-    expect(rList.status).toBe(200);
-    const list = await rList.json();
-    expect(list).toHaveLength(1);
+    const dbRows = await database.query({
+      text: `SELECT id FROM user_devices WHERE user_id = $1`,
+      values: [userObj.id],
+    });
+    expect(dbRows.rows).toHaveLength(1);
   });
 
   test("Validates required fields", async () => {
@@ -108,109 +106,24 @@ describe("POST /api/v1/devices", () => {
   });
 });
 
-describe("PATCH /api/v1/devices/[id]", () => {
-  test("Owner can pause; paused devices ignore version updates on upsert", async () => {
-    const userObj = await orchestrator.createUser({ username: "devicepausa" });
+describe("Blocked device listing, pause, and deletion", () => {
+  test("GET /api/v1/devices returns 405", async () => {
+    const userObj = await orchestrator.createUser({ username: "devicenolist" });
     await orchestrator.activateUser(userObj);
     const session = await orchestrator.createSession(userObj);
 
-    const payload = {
-      hardware_uuid: "22222222-2222-2222-2222-222222222222",
-      os: "Linux 6.5",
-      cpu: "AMD Ryzen 9",
-      gpu: "NVIDIA RTX 4090",
-      ram_bytes: 32000000000,
-      pindorama_version: "0.0.5",
-    };
-    const r1 = await authenticatedFetch(
+    const response = await authenticatedFetch(
       "/api/v1/devices",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      },
+      {},
       session.token,
     );
-    const device = await r1.json();
-
-    // Pause
-    const rPause = await authenticatedFetch(
-      `/api/v1/devices/${device.id}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ upload_paused: true }),
-      },
-      session.token,
-    );
-    expect(rPause.status).toBe(200);
-    const pausedDevice = await rPause.json();
-    expect(pausedDevice.upload_paused).toBe(true);
-
-    // Upsert with new version while paused — pindorama_version must stay 0.0.5
-    const r2 = await authenticatedFetch(
-      "/api/v1/devices",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, pindorama_version: "0.0.7" }),
-      },
-      session.token,
-    );
-    const stillPaused = await r2.json();
-    expect(stillPaused.upload_paused).toBe(true);
-    expect(stillPaused.pindorama_version).toBe("0.0.5");
+    expect(response.status).toBe(405);
   });
 
-  test("Cannot pause another user's device", async () => {
-    const owner = await orchestrator.createUser({ username: "owneraa" });
+  test("PATCH and DELETE /api/v1/devices/[id] return 405 and keep device intact", async () => {
+    const owner = await orchestrator.createUser({ username: "ownerperm" });
     await orchestrator.activateUser(owner);
     const ownerSession = await orchestrator.createSession(owner);
-
-    const intruder = await orchestrator.createUser({ username: "intruderaa" });
-    await orchestrator.activateUser(intruder);
-    const intruderSession = await orchestrator.createSession(intruder);
-
-    const r1 = await authenticatedFetch(
-      "/api/v1/devices",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          hardware_uuid: "33333333-3333-3333-3333-333333333333",
-          os: "macOS",
-          cpu: "M1",
-          gpu: "M1",
-          ram_bytes: 8000000000,
-          pindorama_version: "0.0.5",
-        }),
-      },
-      ownerSession.token,
-    );
-    const device = await r1.json();
-
-    const rIntrude = await authenticatedFetch(
-      `/api/v1/devices/${device.id}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ upload_paused: true }),
-      },
-      intruderSession.token,
-    );
-    expect(rIntrude.status).toBe(403);
-  });
-});
-
-describe("DELETE /api/v1/devices/[id]", () => {
-  test("Owner can delete; intruder gets 403", async () => {
-    const owner = await orchestrator.createUser({ username: "ownerdel" });
-    await orchestrator.activateUser(owner);
-    const ownerSession = await orchestrator.createSession(owner);
-
-    const intruder = await orchestrator.createUser({ username: "intruderdel" });
-    await orchestrator.activateUser(intruder);
-    const intruderSession = await orchestrator.createSession(intruder);
 
     const r1 = await authenticatedFetch(
       "/api/v1/devices",
@@ -230,26 +143,28 @@ describe("DELETE /api/v1/devices/[id]", () => {
     );
     const device = await r1.json();
 
-    const rIntrude = await authenticatedFetch(
+    const rPatch = await authenticatedFetch(
       `/api/v1/devices/${device.id}`,
-      { method: "DELETE" },
-      intruderSession.token,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ upload_paused: true }),
+      },
+      ownerSession.token,
     );
-    expect(rIntrude.status).toBe(403);
+    expect(rPatch.status).toBe(405);
 
     const rDel = await authenticatedFetch(
       `/api/v1/devices/${device.id}`,
       { method: "DELETE" },
       ownerSession.token,
     );
-    expect(rDel.status).toBe(204);
+    expect(rDel.status).toBe(405);
 
-    const rList = await authenticatedFetch(
-      "/api/v1/devices",
-      {},
-      ownerSession.token,
-    );
-    const list = await rList.json();
-    expect(list).toHaveLength(0);
+    const dbRows = await database.query({
+      text: `SELECT id FROM user_devices WHERE id = $1`,
+      values: [device.id],
+    });
+    expect(dbRows.rows).toHaveLength(1);
   });
 });

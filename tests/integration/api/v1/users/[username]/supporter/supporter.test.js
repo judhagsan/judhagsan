@@ -12,7 +12,10 @@ beforeAll(async () => {
 async function createManager() {
   const createdUser = await orchestrator.createUser();
   const activatedUser = await orchestrator.activateUser(createdUser);
-  await orchestrator.addFeaturesToUser(activatedUser, ["manage:supporter"]);
+  await orchestrator.addFeaturesToUser(activatedUser, [
+    "admin",
+    "manage:supporter",
+  ]);
   const sessionObject = await orchestrator.createSession(activatedUser);
 
   return sessionObject;
@@ -67,12 +70,49 @@ describe("PUT/DELETE /api/v1/users/[username]/supporter", () => {
       expect(responseBody).toEqual({
         name: "ForbiddenError",
         message: "Você não possui permissão para executar esta ação.",
-        action:
-          'Verifique se o seu usuário possui a feature "manage:supporter"',
+        action: 'Verifique se o seu usuário possui a feature "admin"',
         status_code: 403,
       });
 
       const userInDatabase = await user.findOneById(activatedUser.id);
+      expect(userInDatabase.features).not.toContain("apoiador");
+    });
+
+    test("With `manage:supporter` but without `admin`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["manage:supporter"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+      const targetUser = await createTarget();
+
+      const response = await callSupporter({
+        username: targetUser.username,
+        method: "PUT",
+        sessionToken: sessionObject.token,
+      });
+
+      expect(response.status).toBe(403);
+
+      const userInDatabase = await user.findOneById(targetUser.id);
+      expect(userInDatabase.features).not.toContain("apoiador");
+    });
+
+    test("With `admin` but without `manage:supporter`", async () => {
+      const createdUser = await orchestrator.createUser();
+      const activatedUser = await orchestrator.activateUser(createdUser);
+      await orchestrator.addFeaturesToUser(activatedUser, ["admin"]);
+      const sessionObject = await orchestrator.createSession(activatedUser);
+      const targetUser = await createTarget();
+
+      const response = await callSupporter({
+        username: targetUser.username,
+        method: "PUT",
+        sessionToken: sessionObject.token,
+      });
+
+      expect(response.status).toBe(403);
+
+      const userInDatabase = await user.findOneById(targetUser.id);
       expect(userInDatabase.features).not.toContain("apoiador");
     });
   });

@@ -17,7 +17,11 @@ const NO_STORE = "no-store, no-cache, max-age=0, must-revalidate";
 
 export default createRouter()
   .use(controller.injectAnonymousOrUser)
-  .get(controller.canRequest("read:user:all"), getHandler)
+  .get(
+    controller.canRequest("admin"),
+    controller.canRequest("read:user:all"),
+    getHandler,
+  )
   .post(
     controller.rateLimit({
       key: "signup",

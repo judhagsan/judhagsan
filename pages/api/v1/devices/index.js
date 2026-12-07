@@ -6,20 +6,8 @@ import { ValidationError } from "infra/errors.js";
 
 export default createRouter()
   .use(controller.injectAnonymousOrUser)
-  .get(controller.canRequest("manage:device"), getHandler)
   .post(controller.canRequest("manage:device"), postHandler)
   .handler(controller.errorHandlers);
-
-async function getHandler(request, response) {
-  const userTryingToGet = request.context.user;
-  const devices = await userDevice.findAllByUserId(userTryingToGet.id);
-
-  response.setHeader(
-    "Cache-Control",
-    "no-store, no-cache, max-age=0, must-revalidate",
-  );
-  return response.status(200).json(devices);
-}
 
 async function postHandler(request, response) {
   const userTryingToPost = request.context.user;

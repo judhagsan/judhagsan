@@ -37,7 +37,7 @@ describe("email Markdown", () => {
       'src="https://judhagsan.com/api/v1/releases/media/teste"',
     );
     expect(result.html).toContain('alt="Animação"');
-    expect(result.html).toContain("max-width:508px");
+    expect(result.html).toContain("max-width:588px");
     expect(result.html).toContain('href="https://example.com/projeto"');
     expect(result.html).toContain('href="https://example.com/novidades"');
     expect(result.text).toContain(
