@@ -63,6 +63,24 @@ test("protects uploads and rejects invalid or oversized files", async () => {
       })
     ).status,
   ).toBe(403);
+  const nonAdminSender = await orchestrator.activateUser(
+    await orchestrator.createUser({ username: "nonadminmedia" }),
+  );
+  await orchestrator.addFeaturesToUser(nonAdminSender, ["send:release_email"]);
+  const nonAdminSenderSession =
+    await orchestrator.createSession(nonAdminSender);
+  expect(
+    (
+      await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `session_id=${nonAdminSenderSession.token}`,
+        },
+        body: '{"content":"AAAA"}',
+      })
+    ).status,
+  ).toBe(403);
   const adminHeaders = await sender();
   for (const content of [
     Buffer.from("<svg></svg>").toString("base64"),

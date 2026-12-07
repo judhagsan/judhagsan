@@ -49,7 +49,7 @@ beforeEach(async () => {
 });
 
 describe("Release announcements API (/api/v1/releases/announcements)", () => {
-  test("blocks anonymous users, regular users, and admins without `send:release_email`", async () => {
+  test("blocks anonymous users, regular users, admins without `send:release_email`, and non-admins with `send:release_email`", async () => {
     const anonResponse = await fetch(
       `${webserver.origin}/api/v1/releases/announcements`,
     );
@@ -67,6 +67,23 @@ describe("Release announcements API (/api/v1/releases/announcements)", () => {
       },
     );
     expect(regularResponse.status).toBe(403);
+
+    const nonAdminSender = await orchestrator.activateUser(
+      await orchestrator.createUser({ username: "nao_admin_sender" }),
+    );
+    await orchestrator.addFeaturesToUser(nonAdminSender, [
+      "send:release_email",
+    ]);
+    const nonAdminSenderSession =
+      await orchestrator.createSession(nonAdminSender);
+
+    const nonAdminSenderResponse = await fetch(
+      `${webserver.origin}/api/v1/releases/announcements`,
+      {
+        headers: { Cookie: `session_id=${nonAdminSenderSession.token}` },
+      },
+    );
+    expect(nonAdminSenderResponse.status).toBe(403);
 
     await orchestrator.addFeaturesToUser(regularUser, ["admin"]);
     const adminWithoutFeatureResponse = await fetch(

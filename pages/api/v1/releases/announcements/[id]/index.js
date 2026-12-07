@@ -7,9 +7,21 @@ const NO_STORE = "no-store, no-cache, max-age=0, must-revalidate";
 
 export default createRouter()
   .use(controller.injectAnonymousOrUser)
-  .get(controller.canRequest("send:release_email"), getHandler)
-  .patch(controller.canRequest("send:release_email"), patchHandler)
-  .delete(controller.canRequest("send:release_email"), deleteHandler)
+  .get(
+    controller.canRequest("admin"),
+    controller.canRequest("send:release_email"),
+    getHandler,
+  )
+  .patch(
+    controller.canRequest("admin"),
+    controller.canRequest("send:release_email"),
+    patchHandler,
+  )
+  .delete(
+    controller.canRequest("admin"),
+    controller.canRequest("send:release_email"),
+    deleteHandler,
+  )
   .handler(controller.errorHandlers);
 
 async function getHandler(request, response) {

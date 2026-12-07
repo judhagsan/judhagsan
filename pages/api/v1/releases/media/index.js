@@ -8,7 +8,11 @@ export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };
 
 export default createRouter()
   .use(controller.injectAnonymousOrUser)
-  .post(controller.canRequest("send:release_email"), postHandler)
+  .post(
+    controller.canRequest("admin"),
+    controller.canRequest("send:release_email"),
+    postHandler,
+  )
   .handler(controller.errorHandlers);
 
 async function postHandler(request, response) {

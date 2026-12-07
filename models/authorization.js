@@ -57,8 +57,8 @@ const availableFeatures = [
 
   // RELEASES (comunicação por e-mail de novas versões do Pindorama)
   // Redigir, testar e disparar avisos de novos releases para a base pelo
-  // painel administrativo. Separada de `admin` para poder ser concedida ou
-  // revogada sem mexer nas outras ferramentas do painel.
+  // painel administrativo. Exige `admin` em conjunto nas rotas da API para
+  // garantir que apenas administradores acessem a ferramenta.
   "send:release_email",
 ];
 
